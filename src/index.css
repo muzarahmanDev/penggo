@@ -1,0 +1,6 @@
+@import "tailwindcss";
+
+/* Mendaftarkan Nunito sebagai font default seluruh aplikasi di Tailwind v4 */
+@theme {
+  --font-sans: "Nunito", ui-sans-serif, system-ui, sans-serif;
+}
