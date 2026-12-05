@@ -1,74 +1,77 @@
 // src/App.jsx
-import { RefreshCw, Volume2, VolumeX } from 'lucide-react'
+import { useState } from 'react'
 import { useMode } from './context/ModeContext'
 import ModeSelection from './pages/ModeSelection'
-import PenggoMascot from './components/PenggoMascot'
+import Dashboard from './pages/Dashboard'
+import ExplorePage from './pages/ExplorePage'
+import Navbar from './components/Navbar'
 
 function App() {
-  const { activeModeId, currentMode, resetMode, isSoundOn, toggleSound } = useMode()
+  const { activeModeId, currentMode } = useMode()
 
-  // Jika guru belum memilih mode, tampilkan Layar 1 (Pilih Mode)
+  // Menyimpan modul & aktivitas yang sedang dibuka ('dashboard' | 'explore' | 'game')
+  const [selectedModule, setSelectedModule] = useState(null)
+  const [activeScreen, setActiveScreen] = useState('dashboard')
+
+  // Jika guru belum memilih mode ABK, tampilkan Layar 1
   if (!activeModeId) {
     return <ModeSelection />
   }
 
-  // Ambil warna & aturan dari mode yang sedang aktif
-  const { theme, reduceMotion } = currentMode
+  const { theme } = currentMode
+
+  // Handler saat guru/murid memilih "Ayo Kenalan!" atau "Ayo Bermain!"
+  const handleSelectActivity = (mod, activityType) => {
+    setSelectedModule(mod)
+    setActiveScreen(activityType)
+  }
+
+  // Handler untuk kembali ke Beranda Modul
+  const handleBackToDashboard = () => {
+    setActiveScreen('dashboard')
+    setSelectedModule(null)
+  }
+
+  // Ambil Tips Guru sesuai modul & mode ABK yang sedang aktif
+  const currentTeacherTip = selectedModule?.teacherTips?.[activeModeId] || null
 
   return (
-    <div className={`min-h-screen ${theme.pageBg} transition-colors duration-300 p-6 md:p-10`}>
-      <div className="max-w-5xl mx-auto">
+    <div className={`min-h-screen ${theme.pageBg} transition-colors duration-300 p-4 sm:p-6 md:p-8`}>
+      <div className="max-w-6xl mx-auto">
         
-        {/* Header Atas Ramah Guru & Smart TV */}
-        <header className={`${theme.cardBg} border-2 ${theme.cardBorder} rounded-3xl p-4 md:p-5 flex flex-wrap items-center justify-between gap-4 shadow-sm mb-10`}>
-          <div className="flex items-center gap-3">
-            <PenggoMascot mood="happy" size="sm" reduceMotion={reduceMotion} />
-            <div>
-              <h1 className={`text-2xl font-black ${theme.accentText}`}>Penggo</h1>
-              <span className={`inline-block text-xs md:text-sm font-extrabold px-3 py-0.5 rounded-full border ${theme.badge}`}>
-                {currentMode.badgeText}
-              </span>
-            </div>
-          </div>
+        <Navbar
+          showBack={activeScreen !== 'dashboard'}
+          onBack={handleBackToDashboard}
+          teacherTip={currentTeacherTip}
+        />
 
-          <div className="flex items-center gap-3">
-            {/* Tombol Suara On/Off */}
+        {activeScreen === 'dashboard' && (
+          <Dashboard onSelectActivity={handleSelectActivity} />
+        )}
+
+        {activeScreen === 'explore' && selectedModule && (
+          <ExplorePage
+            moduleData={selectedModule}
+            onGoToGame={() => setActiveScreen('game')}
+          />
+        )}
+
+        {activeScreen === 'game' && (
+          <div className={`${theme.cardBg} border-4 ${theme.cardBorder} rounded-3xl p-10 text-center`}>
+            <h2 className={`text-3xl font-black mb-3 ${theme.headingText}`}>
+              🎮 Mini-Game Tebak Gambar
+            </h2>
+            <p className={`text-lg font-bold mb-6 ${theme.subText}`}>
+              Halaman ini siap kita bangun di Fase 2B berikutnya!
+            </p>
             <button
-              onClick={toggleSound}
-              className={`p-3.5 rounded-2xl border-2 ${theme.cardBorder} ${theme.headingText} hover:opacity-80 cursor-pointer flex items-center gap-2 font-bold`}
-              title={isSoundOn ? 'Matikan Suara' : 'Nyalakan Suara'}
+              onClick={() => setActiveScreen('explore')}
+              className={`px-6 py-3 rounded-2xl font-extrabold cursor-pointer ${theme.primaryBtn}`}
             >
-              {isSoundOn ? <Volume2 className="w-6 h-6" /> : <VolumeX className="w-6 h-6 text-rose-500" />}
-              <span className="hidden sm:inline">{isSoundOn ? 'Suara Aktif' : 'Suara Mati'}</span>
-            </button>
-
-            {/* Tombol Ganti Mode Kapan Saja */}
-            <button
-              onClick={resetMode}
-              className={`px-5 py-3.5 rounded-2xl font-extrabold flex items-center gap-2 cursor-pointer ${theme.primaryBtn}`}
-            >
-              <RefreshCw className="w-5 h-5" />
-              <span>Ganti Mode</span>
+              Kembali ke Ayo Kenalan
             </button>
           </div>
-        </header>
-
-        {/* Area Konten Sementara (Di Fase 2 ini akan jadi Menu Modul Belajar & Game!) */}
-        <main className={`${theme.cardBg} border-4 ${theme.cardBorder} rounded-3xl p-8 md:p-12 text-center shadow-md flex flex-col items-center`}>
-          <PenggoMascot mood="cheering" size="lg" reduceMotion={reduceMotion} />
-          
-          <h2 className={`text-3xl md:text-4xl font-black mt-6 mb-3 ${theme.headingText}`}>
-            Hore! {currentMode.name} Aktif!
-          </h2>
-          
-          <p className={`text-lg md:text-xl font-bold max-w-xl ${theme.subText}`}>
-            {reduceMotion
-              ? 'Perhatikan: Di Mode Autis, warna berubah menjadi pastel tenang dan Maskot Penggo berhenti melompat agar nyaman bagi sensorik anak.'
-              : currentMode.visualFeedbackHeavy
-              ? 'Perhatikan: Di Mode Tunarungu, kontras teks dan bingkai menjadi sangat tegas dan jelas.'
-              : 'Perhatikan: Di Mode Tunagrahita, warna cerah dan Maskot Penggo melompat ceria untuk memberi semangat!'}
-          </p>
-        </main>
+        )}
 
       </div>
     </div>
