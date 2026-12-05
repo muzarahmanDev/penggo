@@ -4,6 +4,7 @@ import { useMode } from './context/ModeContext'
 import ModeSelection from './pages/ModeSelection'
 import Dashboard from './pages/Dashboard'
 import ExplorePage from './pages/ExplorePage'
+import GamePage from './pages/GamePage'
 import Navbar from './components/Navbar'
 
 function App() {
@@ -56,21 +57,11 @@ function App() {
           />
         )}
 
-        {activeScreen === 'game' && (
-          <div className={`${theme.cardBg} border-4 ${theme.cardBorder} rounded-3xl p-10 text-center`}>
-            <h2 className={`text-3xl font-black mb-3 ${theme.headingText}`}>
-              🎮 Mini-Game Tebak Gambar
-            </h2>
-            <p className={`text-lg font-bold mb-6 ${theme.subText}`}>
-              Halaman ini siap kita bangun di Fase 2B berikutnya!
-            </p>
-            <button
-              onClick={() => setActiveScreen('explore')}
-              className={`px-6 py-3 rounded-2xl font-extrabold cursor-pointer ${theme.primaryBtn}`}
-            >
-              Kembali ke Ayo Kenalan
-            </button>
-          </div>
+        {activeScreen === 'game' && selectedModule && (
+          <GamePage
+            moduleData={selectedModule}
+            onBackToDashboard={handleBackToDashboard}
+          />
         )}
 
       </div>
