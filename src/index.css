@@ -1,6 +1,21 @@
 @import "tailwindcss";
 
-/* Mendaftarkan Nunito sebagai font default seluruh aplikasi di Tailwind v4 */
 @theme {
   --font-sans: "Nunito", ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Optimasi khusus layar sentuh Smart TV & Tablet */
+@layer base {
+  html,
+  body {
+    /* Mencegah efek 'tarik untuk refresh' yang sering memicu reload tak sengaja di layar sentuh */
+    overscroll-behavior: none;
+    /* Mencegah teks ter-blok biru saat anak menekan layar agak lama */
+    user-select: none;
+    -webkit-user-select: none;
+    /* Menghilangkan kilatan kotak abu-abu/biru saat tap di Android Smart TV */
+    -webkit-tap-highlight-color: transparent;
+    /* Menghilangkan jeda 300ms saat tap layar sentuh */
+    touch-action: manipulation;
+  }
 }

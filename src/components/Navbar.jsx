@@ -1,18 +1,63 @@
 // src/components/Navbar.jsx
-import { useState } from 'react'
-import { ArrowLeft, Lightbulb, RefreshCw, Volume2, VolumeX, X } from 'lucide-react'
+import { useState, useEffect } from 'react'
+import {
+  ArrowLeft,
+  Lightbulb,
+  Maximize2,
+  Minimize2,
+  RefreshCw,
+  Volume2,
+  VolumeX,
+  WifiOff,
+  X,
+} from 'lucide-react'
 import { useMode } from '../context/ModeContext'
 import PenggoMascot from './PenggoMascot'
 
 export default function Navbar({ showBack = false, onBack, teacherTip }) {
   const { currentMode, resetMode, isSoundOn, toggleSound } = useMode()
   const [isTipsOpen, setIsTipsOpen] = useState(false)
+  const [isFullscreen, setIsFullscreen] = useState(false)
+  const [isOffline, setIsOffline] = useState(() => !navigator.onLine)
+
   const { theme, reduceMotion } = currentMode
+
+  // Memantau status koneksi internet & mode layar penuh secara real-time
+  useEffect(() => {
+    const handleOnline = () => setIsOffline(false)
+    const handleOffline = () => setIsOffline(true)
+    const handleFullscreenChange = () => {
+      setIsFullscreen(Boolean(document.fullscreenElement))
+    }
+
+    window.addEventListener('online', handleOnline)
+    window.addEventListener('offline', handleOffline)
+    document.addEventListener('fullscreenchange', handleFullscreenChange)
+
+    return () => {
+      window.removeEventListener('online', handleOnline)
+      window.removeEventListener('offline', handleOffline)
+      document.removeEventListener('fullscreenchange', handleFullscreenChange)
+    }
+  }, [])
+
+  // Fungsi keluar/masuk Mode Layar Penuh (untuk Smart TV)
+  const toggleFullscreen = async () => {
+    try {
+      if (!document.fullscreenElement) {
+        await document.documentElement.requestFullscreen()
+      } else {
+        await document.exitFullscreen()
+      }
+    } catch {
+      // Abaikan jika browser perangkat membatasi API fullscreen
+    }
+  }
 
   return (
     <>
       <header className={`${theme.cardBg} border-2 ${theme.cardBorder} rounded-3xl p-4 md:p-5 flex flex-wrap items-center justify-between gap-4 shadow-sm mb-8`}>
-        {/* Bagian Kiri: Tombol Kembali (jika di dalam modul) + Logo Penggo */}
+        {/* Bagian Kiri: Tombol Kembali + Logo Penggo + Status Offline */}
         <div className="flex items-center gap-3 md:gap-4">
           {showBack && (
             <button
@@ -28,15 +73,22 @@ export default function Navbar({ showBack = false, onBack, teacherTip }) {
           <div className="flex items-center gap-3">
             <PenggoMascot mood="happy" size="sm" reduceMotion={reduceMotion} />
             <div>
-              <h1 className={`text-2xl font-black leading-none mb-1 ${theme.accentText}`}>Penggo</h1>
-              <span className={`inline-block text-xs md:text-sm font-extrabold px-3 py-0.5 rounded-full border ${theme.badge}`}>
+              <div className="flex items-center gap-2">
+                <h1 className={`text-2xl font-black leading-none ${theme.accentText}`}>Penggo</h1>
+                {isOffline && (
+                  <span className="inline-flex items-center gap-1 bg-slate-200 text-slate-700 text-xs font-extrabold px-2.5 py-0.5 rounded-full">
+                    <WifiOff className="w-3.5 h-3.5" /> Offline
+                  </span>
+                )}
+              </div>
+              <span className={`inline-block mt-1 text-xs md:text-sm font-extrabold px-3 py-0.5 rounded-full border ${theme.badge}`}>
                 {currentMode.badgeText}
               </span>
             </div>
           </div>
         </div>
 
-        {/* Bagian Kanan: Tips Guru, Suara, Ganti Mode */}
+        {/* Bagian Kanan: Tips Guru, Layar Penuh, Suara, Ganti Mode */}
         <div className="flex flex-wrap items-center gap-2.5 md:gap-3">
           {teacherTip && (
             <button
@@ -47,6 +99,16 @@ export default function Navbar({ showBack = false, onBack, teacherTip }) {
               <span className="hidden sm:inline">Tips Guru</span>
             </button>
           )}
+
+          <button
+            onClick={toggleFullscreen}
+            className={`p-3 rounded-2xl border-2 ${theme.cardBorder} ${theme.headingText} hover:opacity-80 cursor-pointer flex items-center gap-2 font-extrabold`}
+            title={isFullscreen ? 'Keluar Layar Penuh' : 'Layar Penuh Smart TV'}
+            aria-label="Toggle Layar Penuh"
+          >
+            {isFullscreen ? <Minimize2 className="w-6 h-6" /> : <Maximize2 className="w-6 h-6" />}
+            <span className="hidden xl:inline">{isFullscreen ? 'Normal' : 'Layar Penuh'}</span>
+          </button>
 
           <button
             onClick={toggleSound}
